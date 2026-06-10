@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Трекер привычек</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --text: #1a1a18;
+    --text2: #6b6b65;
+    --text3: #a0a09a;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --purple: #7F77DD;
+    --green: #0F6E56;
+    --green-bg: #E1F5EE;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1c1c1a;
+      --surface2: #252523;
+      --text: #f0efe9;
+      --text2: #a0a09a;
+      --text3: #6b6b65;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --green-bg: #04342C;
+      --green: #5DCAA5;
+      --amber-bg: #412402;
+      --amber: #EF9F27;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+  }
+
+  header {
+    padding: 28px 0 0;
+    margin-bottom: 1.5rem;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.5rem;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text2);
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+    font-weight: 500;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .habit-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 12px;
+  }
+
+  .habit-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .progress-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--purple);
+    transition: width .3s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-md);
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    transition: background .12s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+  }
+
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn.complete { border-color: var(--green); color: var(--green); }
+  .btn.skip { border-color: var(--amber); color: var(--amber); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 10px;
+  }
+
+  .history-list {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 13px;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .badge.complete { background: var(--green-bg); color: var(--green); }
+  .badge.skip { background: var(--amber-bg); color: var(--amber); }
+  .badge.reset { background: var(--surface2); color: var(--text2); }
+
+  .history-name { flex: 1; color: var(--text); }
+  .history-time { color: var(--text3); font-size: 12px; }
+
+  .empty {
+    color: var(--text3);
+    font-size: 14px;
+    text-align: center;
+    padding: 2rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Трекер привычек</h1>
+    <p>Отслеживай прогресс каждый день</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('habits')">
+      <i class="ti ti-checklist"></i> Привычки
+    </button>
+    <button class="tab" onclick="showTab('stats')">
+      <i class="ti ti-chart-bar"></i> Статистика
+    </button>
+  </div>
+
+  <div id="habits" class="screen active"></div>
+  <div id="stats" class="screen"></div>
+</div>
+
+<script>
+  const store = {
+    habits: [
+      { id: 1, name: 'Зарядка', progress: 40 },
+      { id: 2, name: 'Чтение', progress: 70 },
+      { id: 3, name: 'Медитация', progress: 20 },
+      { id: 4, name: 'Вода 2л', progress: 55 },
+    ],
+    history: []
+  };
+
+  const LABELS = { complete: 'Выполнено', skip: 'Пропущено', reset: 'Сброшено' };
+
+  function dispatch(type, id) {
+    const habit = store.habits.find(h => h.id === id);
+    if (!habit) return;
+    if (type === 'complete') habit.progress = Math.min(100, habit.progress + 20);
+    if (type === 'skip')    habit.progress = Math.max(0, habit.progress - 10);
+    if (type === 'reset')   habit.progress = 0;
+    store.history.unshift({
+      id: Date.now(),
+      habitName: habit.name,
+      action: type,
+      time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    });
+    render();
+  }
+
+  function renderHabits() {
+    document.getElementById('habits').innerHTML = store.habits.map(h => `
+      <div class="habit-card">
+        <div class="habit-name">${h.name}</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${h.progress}%"></div>
+        </div>
+        <div class="progress-label">${h.progress}%</div>
+        <div class="btn-row">
+          <button class="btn complete" onclick="dispatch('complete',${h.id})">
+            <i class="ti ti-check"></i> Выполнить
+          </button>
+          <button class="btn skip" onclick="dispatch('skip',${h.id})">
+            <i class="ti ti-player-skip-forward"></i> Пропустить
+          </button>
+          <button class="btn reset" onclick="dispatch('reset',${h.id})">
+            <i class="ti ti-refresh"></i> Сброс
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderStats() {
+    const total   = store.history.filter(h => h.action === 'complete').length;
+    const skips   = store.history.filter(h => h.action === 'skip').length;
+    const avg     = store.habits.length
+      ? Math.round(store.habits.reduce((s, h) => s + h.progress, 0) / store.habits.length)
+      : 0;
+
+    const histHTML = store.history.length === 0
+      ? '<div class="empty">Пока нет действий</div>'
+      : `<div class="history-list">${store.history.map(h => `
+          <div class="history-item">
+            <span class="badge ${h.action}">${LABELS[h.action]}</span>
+            <span class="history-name">${h.habitName}</span>
+            <span class="history-time">${h.time}</span>
+          </div>`).join('')}</div>`;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Выполнений</div>
+          <div class="stat-num" style="color:var(--green)">${total}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Пропущено</div>
+          <div class="stat-num" style="color:var(--amber)">${skips}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ср. прогресс</div>
+          <div class="stat-num">${avg}%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Всего действий</div>
+          <div class="stat-num">${store.history.length}</div>
+        </div>
+      </div>
+      <div class="section-title">История</div>
+      ${histHTML}
+    `;
+  }
+
+  function render() { renderHabits(); renderStats(); }
+
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) =>
+      t.classList.toggle('active', ['habits', 'stats'][i] === name));
+    document.querySelectorAll('.screen').forEach(s =>
+      s.classList.toggle('active', s.id === name));
+  }
+
+  render();
+</script>
+</body>
+</html>
